@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Net;
 using System.Threading.Tasks;
 using Api;
 using Example.Frontend;
@@ -17,13 +16,10 @@ using mROA.Implementation.Frontend;
 using TMPro;
 using Unity.Networking.Transport;
 using UnityEngine;
-using UnityEngine.UI;
 using Random = UnityEngine.Random;
 
 public class ClientConnect : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-
     public IChat GameChat { get; private set; }
     public static int Id = 0;
     public TMP_InputField InputField;

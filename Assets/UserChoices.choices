@@ -17,20 +17,20 @@ MonoBehaviour:
     Answers:
     - QuestionId: Pace
       Answers:
-      - Slow
+      - Fast
     - QuestionId: Cheating
       Answers:
       - CheatingImportant
     - QuestionId: CostSensitivity
       Answers:
-      - BestMargin
+      - BestExperience
     - QuestionId: NetcodeArchitecture
       Answers:
       - ClientServer
     - QuestionId: PlayerCount
       Answers:
       - 2
-  Preset: 1
+  Preset: 3
   SelectedSolutions:
     SelectedHostingModel: 2
-    SelectedNetcodeSolution: 1
+    SelectedNetcodeSolution: 2
