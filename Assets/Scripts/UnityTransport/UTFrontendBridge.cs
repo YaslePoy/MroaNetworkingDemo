@@ -24,7 +24,7 @@ namespace Example.Frontend
         private List<NetworkMessage> _outcomingBuffer = new();
         private IEndPointContext _context;
         private bool _reconnectionSend = false;
-
+ 
         public UTFrontendBridge(IOptions<UTGatwayOptions> endPoint, IContextualSerializationToolKit serialization, IChannelInteractionModule interactionModule, IEndPointContext context)
         {
             _serialization = serialization;
@@ -108,7 +108,7 @@ namespace Example.Frontend
                             };
                             _interactionModule.OnDisconnected += _ => { Reconnect(); };
                             _interactionModule.PostMessageAsync(new NetworkMessage(_serialization,
-                                new mROA.Implementation.ClientConnect(), _context));
+                                new ClientConnect(), _context));
 
                             _interactionModule.GetNextMessageReceiving().AsTask().ContinueWith(r =>
                             {

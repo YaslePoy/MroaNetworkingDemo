@@ -1,9 +1,11 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Security.Cryptography;
 using mROA.Implementation;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.NetCode;
+using Unity.Networking.Transport;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -13,40 +15,33 @@ namespace MroaDots.UnityTransport
                        WorldSystemFilterFlags.ThinClientSimulation)]
     public partial class MessageSendSystem : SystemBase
     {
-        private InputAction _action;
+        public static List<(NetworkMessage, Entity)> OutcomingMessages = new(16);
 
         protected override void OnCreate()
         {
-            _action = InputSystem.actions.FindAction("Jump");
             RequireForUpdate<NetworkId>();
         }
 
         protected override void OnUpdate()
         {
-            if (_action.WasPressedThisFrame())
+            Debug.Log("Sending message");
+
+            var commandBuffer = new EntityCommandBuffer(Allocator.Temp);
+
+            foreach (var message in OutcomingMessages)
             {
-                Debug.Log("Sending message");
-                var message = new NetworkMessage()
-                {
-                    Data = new byte[64],
-                    Id = RequestId.Generate(),
-                    MessageType = EMessageType.CallRequest
-                };
-                RandomNumberGenerator.Fill(message.Data);
+                Debug.Log($"{message} : [{Convert.ToBase64String(message.Item1.Data)}]");
 
-                Debug.Log($"{message} : [{Convert.ToBase64String(message.Data)}]");
 
-                var commandBuffer = new EntityCommandBuffer(Allocator.Temp);
-                foreach (var (id, entity) in SystemAPI.Query<RefRO<NetworkId>>().WithEntityAccess())
-                {
-                    var req = commandBuffer.CreateEntity();
-                    commandBuffer.AddComponent(req, new MroaMessageRPC(message));
-                    commandBuffer.AddComponent(req, new SendRpcCommandRequest { TargetConnection = entity });
-                }
+                var req = commandBuffer.CreateEntity();
+                commandBuffer.AddComponent(req, new MroaMessageRPC(message.Item1));
+                commandBuffer.AddComponent(req, new SendRpcCommandRequest { TargetConnection = message.Item2 });
 
-                commandBuffer.Playback(EntityManager);
+
                 Debug.Log("Sent message");
             }
+
+            commandBuffer.Playback(EntityManager);
         }
     }
 }

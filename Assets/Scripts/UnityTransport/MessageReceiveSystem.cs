@@ -1,4 +1,7 @@
 ﻿using System;
+using System.Collections.Generic;
+using mROA.Abstract;
+using mROA.Implementation;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.NetCode;
@@ -8,6 +11,9 @@ namespace MroaDots.UnityTransport
 {
     public partial class MessageReceiveSystem : SystemBase
     {
+        public static List<(NetworkMessage, Entity)> IncomingMessages = new(16);
+        public static IContextualSerializationToolKit SerializationToolKit;
+        
         protected override void OnCreate()
         {
             RequireForUpdate<MroaMessageRPC>();
