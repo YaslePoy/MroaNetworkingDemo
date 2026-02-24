@@ -16,6 +16,8 @@ namespace MroaDots
         public unsafe byte* Data;
         public ushort DataSize;
 
+        private bool _isInvalid;
+        
         public MroaMessageRPC(NetworkMessage message)
         {
             unsafe
@@ -31,6 +33,7 @@ namespace MroaDots
                 {
                     Buffer.MemoryCopy(original, Data, message.Data.Length, message.Data.Length);
                 }
+                _isInvalid = false;
             }
         }
         
@@ -78,6 +81,8 @@ namespace MroaDots
 
         public readonly NetworkMessage ToNetworkMessage()
         {
+            if (_isInvalid)
+                throw new Exception("Use after free");
             unsafe
             {
                 return new NetworkMessage()
@@ -87,6 +92,16 @@ namespace MroaDots
                     Data = new Span<byte>(Data, DataSize).ToArray()
                 };
             }
+        }
+
+        
+        public void Free()
+        {
+            unsafe
+            {
+                UnsafeUtility.FreeTracked(Data, Allocator.Temp);
+            }
+            _isInvalid = true;
         }
     }
 }

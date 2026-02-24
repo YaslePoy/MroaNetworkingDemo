@@ -27,7 +27,10 @@ namespace MroaDots.UnityTransport
             {
                 var msg = message.ValueRO.ToNetworkMessage();
                 Debug.Log($"{msg} : [{Convert.ToBase64String(msg.Data)}]");
+                IncomingMessages.Add((msg, entity));
                 commandBuffer.DestroyEntity(entity);
+                
+                message.ValueRO.Free();
             }
             
             commandBuffer.Playback(EntityManager);
